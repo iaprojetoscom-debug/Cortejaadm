@@ -1,0 +1,996 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b110e">
+<title>Corte Já - Painel Admin</title>
+
+<style>
+:root {
+  --bg:#0b110e;
+  --panel:#121c16;
+  --panel2:#19251d;
+  --primary:#00e676;
+  --text:#f0f5f1;
+  --muted:#91a397;
+  --danger:#ff5252;
+  --yellow:#ffd54f;
+  --border:#29382e;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  padding-bottom:85px;
+}
+header{
+  padding:20px 16px 15px;
+  background:#101a14;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+header h1{font-size:21px;margin:0;color:var(--primary)}
+header small{color:var(--muted)}
+.container{padding:15px;max-width:700px;margin:auto}
+.tab-content{display:none}
+.tab-content.active{display:block}
+h2{font-size:18px;margin:5px 0 15px}
+h3{font-size:15px;margin:0 0 10px}
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:15px;
+  margin-bottom:14px;
+}
+label{
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  margin:12px 0 6px;
+}
+input,textarea,select{
+  width:100%;
+  background:#0b130e;
+  border:1px solid var(--border);
+  color:white;
+  padding:12px;
+  border-radius:9px;
+  font-size:14px;
+  outline:none;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--primary);
+}
+textarea{min-height:155px;resize:vertical}
+button{
+  border:0;
+  border-radius:9px;
+  padding:11px 13px;
+  font-weight:bold;
+  cursor:pointer;
+  font-size:13px;
+}
+.btn-primary{background:var(--primary);color:#07130b}
+.btn-secondary{background:var(--panel2);color:white;border:1px solid var(--border)}
+.btn-danger{background:#572020;color:#ffaaaa}
+.btn-small{padding:8px 10px;font-size:11px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{flex:1}
+.preview-value{
+  background:#0b130e;
+  padding:10px;
+  border-radius:8px;
+  margin-top:5px;
+  font-size:14px;
+  overflow-wrap:anywhere;
+}
+.preview-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.preview-item small{color:var(--muted)}
+.order-card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:14px;
+  margin-bottom:11px;
+}
+.order-top{display:flex;justify-content:space-between;gap:10px}
+.order-top strong{font-size:15px}
+.order-info{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+  margin:10px 0;
+}
+.status{
+  padding:5px 8px;
+  border-radius:20px;
+  font-size:10px;
+  font-weight:bold;
+  white-space:nowrap;
+}
+.pendente{background:#554316;color:#ffe082}
+.concluido{background:#123e28;color:#69f0ae}
+.cancelado{background:#4b2020;color:#ff8a80}
+.filters{display:flex;gap:6px;overflow-x:auto;margin-bottom:13px}
+.filters button{white-space:nowrap}
+.filters button.active{background:var(--primary);color:#07130b}
+.stats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.stat{
+  background:var(--panel2);
+  border-radius:10px;
+  padding:13px;
+  border:1px solid var(--border);
+}
+.stat small{display:block;color:var(--muted);font-size:11px}
+.stat strong{display:block;margin-top:7px;font-size:17px}
+.green{color:var(--primary)}
+.red{color:#ff7777}
+.calendar-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:15px;
+}
+.calendar-head button{background:var(--panel2);color:white}
+.calendar{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:5px;
+}
+.weekday{
+  text-align:center;
+  font-size:10px;
+  color:var(--muted);
+  padding:7px 0;
+}
+.day{
+  min-height:42px;
+  border-radius:8px;
+  background:var(--panel2);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:12px;
+  position:relative;
+  cursor:pointer;
+  border:1px solid transparent;
+}
+.day.today{border-color:var(--primary)}
+.day.selected{background:var(--primary);color:#06140b;font-weight:bold}
+.day.has-order:after{
+  content:"";
+  position:absolute;
+  bottom:4px;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:var(--primary);
+}
+.day.selected.has-order:after{background:#07130b}
+.day.empty{background:transparent;cursor:default}
+.empty-message{
+  color:var(--muted);
+  text-align:center;
+  padding:22px 5px;
+  font-size:13px;
+}
+.bottom-nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  background:#101a14;
+  border-top:1px solid var(--border);
+  padding:9px 5px calc(9px + env(safe-area-inset-bottom));
+  z-index:10;
+}
+.nav-btn{
+  background:transparent;
+  color:var(--muted);
+  font-size:11px;
+  padding:9px 2px;
+}
+.nav-btn.active{color:var(--primary)}
+.nav-btn span{display:block;font-size:18px;margin-bottom:4px}
+hr{border:0;border-top:1px solid var(--border);margin:14px 0}
+@media(max-width:360px){
+  .preview-grid{grid-template-columns:1fr}
+  .stat strong{font-size:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>🌿 Corte Já</h1>
+    <small>Painel administrativo</small>
+  </div>
+  <div style="text-align:right">
+    <small>Ordens cadastradas</small>
+    <div id="header-os-count" class="green" style="font-weight:bold;font-size:20px">0</div>
+  </div>
+</header>
+
+<main class="container">
+
+<!-- NOVA ORDEM -->
+<section id="tab-nova" class="tab-content active">
+  <h2>📥 Receber agendamento</h2>
+
+  <div class="card">
+    <label>Mensagem recebida pelo WhatsApp</label>
+    <textarea id="wpp-input" placeholder="Cole aqui a mensagem enviada pelo aplicativo Corte Já..."></textarea>
+
+    <div class="actions">
+      <button class="btn-secondary" onclick="colarDaAreaTransferencia()">📋 Colar mensagem</button>
+      <button class="btn-primary" onclick="processarMensagem()">🔍 Interpretar mensagem</button>
+    </div>
+  </div>
+
+  <div id="preview-card" class="card" style="display:none">
+    <h3>📋 Prévia da ordem</h3>
+
+    <div class="preview-grid">
+      <div class="preview-item">
+        <small>Número interno</small>
+        <div class="preview-value" id="prev-seq">#001</div>
+      </div>
+      <div class="preview-item">
+        <small>Cliente</small>
+        <div class="preview-value" id="prev-cliente"></div>
+      </div>
+      <div class="preview-item">
+        <small>OS do aplicativo</small>
+        <div class="preview-value" id="prev-os-app"></div>
+      </div>
+      <div class="preview-item">
+        <small>Categoria</small>
+        <div class="preview-value" id="prev-cat"></div>
+      </div>
+      <div class="preview-item">
+        <small>Serviço</small>
+        <div class="preview-value" id="prev-modo"></div>
+      </div>
+      <div class="preview-item">
+        <small>Área</small>
+        <div class="preview-value" id="prev-area"></div>
+      </div>
+      <div class="preview-item">
+        <small>Valor total</small>
+        <div class="preview-value" id="prev-valor"></div>
+      </div>
+      <div class="preview-item">
+        <small>Data</small>
+        <div class="preview-value" id="prev-data"></div>
+      </div>
+    </div>
+
+    <label>Período / observações</label>
+    <input id="prev-obs" placeholder="Ex.: Manhã">
+
+    <div class="actions">
+      <button class="btn-primary" onclick="salvarOrdem()">💾 Salvar ordem</button>
+      <button class="btn-secondary" onclick="cancelarPrevia()">Cancelar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ORDENS -->
+<section id="tab-ordens" class="tab-content">
+  <h2>📋 Ordens de serviço</h2>
+
+  <div class="filters">
+    <button class="btn-secondary active" onclick="filtrarOrdens('todas',this)">Todas</button>
+    <button class="btn-secondary" onclick="filtrarOrdens('pendente',this)">Pendentes</button>
+    <button class="btn-secondary" onclick="filtrarOrdens('concluido',this)">Concluídas</button>
+    <button class="btn-secondary" onclick="filtrarOrdens('cancelado',this)">Canceladas</button>
+  </div>
+
+  <div id="lista-ordens"></div>
+</section>
+
+<!-- CALENDÁRIO -->
+<section id="tab-calendario" class="tab-content">
+  <h2>📅 Calendário de serviços</h2>
+
+  <div class="card">
+    <div class="calendar-head">
+      <button onclick="mudarMes(-1)">❮</button>
+      <strong id="cal-mes-ano">Mês</strong>
+      <button onclick="mudarMes(1)">❯</button>
+    </div>
+
+    <div id="cal-dias-semana" class="calendar"></div>
+    <div id="cal-dias-mes" class="calendar"></div>
+  </div>
+
+  <div class="card">
+    <h3 id="cal-titulo-dia">Serviços do dia</h3>
+    <div id="cal-lista-dia"></div>
+  </div>
+</section>
+
+<!-- FINANCEIRO -->
+<section id="tab-caixa" class="tab-content">
+  <h2>💰 Controle financeiro</h2>
+
+  <div class="stats">
+    <div class="stat">
+      <small>Faturamento bruto</small>
+      <strong class="green" id="fin-bruto">R$ 0,00</strong>
+    </div>
+    <div class="stat">
+      <small>Reserva estimada (15%)</small>
+      <strong id="fin-reserva">R$ 0,00</strong>
+    </div>
+    <div class="stat">
+      <small>Despesas reais</small>
+      <strong class="red" id="fin-saidas">R$ 0,00</strong>
+    </div>
+    <div class="stat">
+      <small>Resultado após despesas</small>
+      <strong class="green" id="fin-liquido">R$ 0,00</strong>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>➕ Registrar despesa</h3>
+    <label>Descrição</label>
+    <input id="gasto-desc" placeholder="Ex.: Combustível, fio de nylon...">
+    <label>Valor (R$)</label>
+    <input id="gasto-valor" type="number" min="0" step="0.01" placeholder="0,00">
+    <div class="actions">
+      <button class="btn-primary" onclick="adicionarGasto()">Adicionar despesa</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📑 Histórico de despesas</h3>
+    <div id="lista-gastos"></div>
+  </div>
+</section>
+
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="mudarAba('nova',this)">
+    <span>➕</span>Nova O.S.
+  </button>
+  <button class="nav-btn" onclick="mudarAba('ordens',this)">
+    <span>📋</span>Ordens
+  </button>
+  <button class="nav-btn" onclick="mudarAba('calendario',this)">
+    <span>📅</span>Calendário
+  </button>
+  <button class="nav-btn" onclick="mudarAba('caixa',this)">
+    <span>💰</span>Caixa
+  </button>
+</nav>
+
+<script>
+"use strict";
+
+/* =====================================
+   CONFIGURAÇÕES E BANCO DE DADOS
+===================================== */
+
+const STORAGE_KEY = "corteja_admin_dados_v2";
+const RESERVA_PERCENTUAL = 0.15;
+
+let ordens = [];
+let gastos = [];
+let sequenciaOS = 1;
+let ordemTemporaria = null;
+let filtroStatus = "todas";
+
+let calendarioData = new Date();
+let diaSelecionado = dataHojeISO();
+
+function moedaBR(valor) {
+  return Number(valor || 0).toLocaleString("pt-BR", {
+    style:"currency",
+    currency:"BRL"
+  });
+}
+
+function dataHojeISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+function escaparHTML(valor) {
+  return String(valor ?? "").replace(/[&<>"']/g, letra => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[letra]);
+}
+
+function formatarData(data) {
+  if (!data) return "Não informada";
+  const partes = data.split("-");
+  if (partes.length !== 3) return data;
+  return `${partes[2]}/${partes[1]}/${partes[0]}`;
+}
+
+function carregarBanco() {
+  try {
+    const salvo = localStorage.getItem(STORAGE_KEY);
+    if (salvo) {
+      const banco = JSON.parse(salvo);
+      ordens = Array.isArray(banco.ordens) ? banco.ordens : [];
+      gastos = Array.isArray(banco.gastos) ? banco.gastos : [];
+      sequenciaOS = Number(banco.sequenciaOS) || 1;
+    }
+    const maiorID = ordens.reduce((maior,o) =>
+      Math.max(maior, Number(o.id) || 0), 0);
+    if (sequenciaOS <= maiorID) sequenciaOS = maiorID + 1;
+  } catch(e) {
+    console.error("Erro ao carregar dados:",e);
+    alert("Não foi possível carregar os dados salvos.");
+  }
+}
+
+function salvarBanco() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      ordens,
+      gastos,
+      sequenciaOS
+    }));
+    atualizarSistema();
+    return true;
+  } catch(e) {
+    console.error("Erro ao salvar:",e);
+    alert("Erro ao salvar os dados no aparelho.");
+    return false;
+  }
+}
+
+/* =====================================
+   NAVEGAÇÃO
+===================================== */
+
+function mudarAba(nome,botao) {
+  document.querySelectorAll(".tab-content").forEach(el =>
+    el.classList.remove("active")
+  );
+
+  document.querySelectorAll(".nav-btn").forEach(el =>
+    el.classList.remove("active")
+  );
+
+  const aba = document.getElementById("tab-" + nome);
+  if (aba) aba.classList.add("active");
+
+  if (botao) {
+    botao.classList.add("active");
+  } else {
+    const botoes = document.querySelectorAll(".nav-btn");
+    const indice = {nova:0,ordens:1,calendario:2,caixa:3}[nome];
+    if (botoes[indice]) botoes[indice].classList.add("active");
+  }
+
+  if (nome === "calendario") renderizarCalendario();
+  if (nome === "ordens") renderizarOrdens();
+  if (nome === "caixa") atualizarFinanceiro();
+}
+
+/* =====================================
+   LEITOR INTELIGENTE DO WHATSAPP
+===================================== */
+
+// Reconhece os nomes dos campos após emojis.
+// Exemplo: 👤 *Cliente:* ggh Bbbb
+
+function lerCampo(texto, nomes) {
+  const linhas = texto.split(/\r?\n/);
+
+  for (const linha of linhas) {
+    const limpa = linha.trim();
+
+    for (const nome of nomes) {
+      const regex = new RegExp(
+        "^\\s*(?:\\p{Extended_Pictographic}\\uFE0F?\\s*)*" +
+        "\\*?\\s*" + nome +
+        "\\s*\\*?\\s*:\\s*(.*?)\\s*$",
+        "iu"
+      );
+
+      const resultado = limpa.match(regex);
+
+      if (resultado && resultado[1].trim()) {
+        return resultado[1].trim();
+      }
+    }
+  }
+
+  return "";
+}
+
+function converterValorBR(texto) {
+  if (!texto) return 0;
+
+  let numero = texto.replace(/[^\d,.-]/g,"");
+
+  if (numero.includes(",")) {
+    numero = numero.replace(/\./g,"").replace(",",".");
+  }
+
+  const resultado = Number(numero);
+  return Number.isFinite(resultado) ? resultado : 0;
+}
+
+function converterDataBR(texto) {
+  if (!texto) return "";
+
+  const match = texto.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+
+  if (match) {
+    return `${match[3]}-${match[2]}-${match[1]}`;
+  }
+
+  const iso = texto.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return iso[0];
+
+  return "";
+}
+
+function processarMensagem() {
+  const texto = document.getElementById("wpp-input").value;
+
+  if (!texto.trim()) {
+    alert("Cole primeiro a mensagem recebida.");
+    return;
+  }
+
+  const cliente = lerCampo(texto,["Cliente"]);
+  const osCliente = lerCampo(texto,["OS"]);
+  const categoria = lerCampo(texto,["Categoria"]);
+  const modo = lerCampo(texto,["Modo","Serviço","Servico"]);
+  const areaTexto = lerCampo(texto,["Área","Area"]);
+  const valorTexto = lerCampo(texto,["Valor Total","Valor"]);
+  const dataTexto = lerCampo(texto,["Data"]);
+
+  const area = converterValorBR(areaTexto);
+  const valor = converterValorBR(valorTexto);
+  const data = converterDataBR(dataTexto);
+
+  if (!cliente || !categoria || !modo || !valorTexto || !dataTexto) {
+    alert(
+      "Não consegui identificar todos os campos necessários.\n\n" +
+      "Verifique se a mensagem contém Cliente, Categoria, Modo, Valor Total e Data."
+    );
+    return;
+  }
+
+  if (!valor || valor < 0) {
+    alert("O valor informado não parece válido.");
+    return;
+  }
+
+  const periodoMatch = dataTexto.match(/\(([^)]+)\)/);
+  const periodo = periodoMatch ? periodoMatch[1].trim() : "";
+
+  document.getElementById("prev-seq").textContent =
+    "#" + String(sequenciaOS).padStart(3,"0");
+
+  document.getElementById("prev-cliente").textContent = cliente;
+  document.getElementById("prev-os-app").textContent =
+    osCliente ? osCliente.replace(/^#?/,"#") : "Não informada";
+  document.getElementById("prev-cat").textContent = categoria;
+  document.getElementById("prev-modo").textContent = modo;
+  document.getElementById("prev-area").textContent =
+    area ? area.toLocaleString("pt-BR") + " m²" : areaTexto || "Não informada";
+  document.getElementById("prev-valor").textContent = moedaBR(valor);
+  document.getElementById("prev-data").textContent =
+    formatarData(data) + (periodo ? " (" + periodo + ")" : "");
+
+  document.getElementById("prev-obs").value = periodo
+    ? "Período solicitado: " + periodo
+    : "";
+
+  ordemTemporaria = {
+    cliente,
+    osCliente: osCliente.replace(/^#/,""),
+    categoria,
+    modo,
+    area,
+    valor,
+    data,
+    periodo
+  };
+
+  document.getElementById("preview-card").style.display = "block";
+  document.getElementById("preview-card").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
+async function colarDaAreaTransferencia() {
+  try {
+    const texto = await navigator.clipboard.readText();
+
+    if (!texto) {
+      alert("A área de transferência está vazia.");
+      return;
+    }
+
+    document.getElementById("wpp-input").value = texto;
+  } catch(e) {
+    alert("Não foi possível acessar a área de transferência. Cole o texto manualmente.");
+  }
+}
+
+function cancelarPrevia() {
+  ordemTemporaria = null;
+  document.getElementById("preview-card").style.display = "none";
+}
+
+/* =====================================
+   CADASTRO DE ORDENS
+===================================== */
+
+function salvarOrdem() {
+  if (!ordemTemporaria) {
+    alert("Primeiro interprete uma mensagem.");
+    return;
+  }
+
+  const dados = ordemTemporaria;
+  const id = sequenciaOS;
+
+  const ordem = {
+    id,
+    codigoInterno:"#"+String(id).padStart(3,"0"),
+    osCliente:dados.osCliente,
+    cliente:dados.cliente,
+    categoria:dados.categoria,
+    modo:dados.modo,
+    area:dados.area,
+    valor:dados.valor,
+    data:dados.data,
+    periodo:dados.periodo,
+    observacao:document.getElementById("prev-obs").value.trim(),
+    status:"pendente",
+    criadaEm:new Date().toISOString()
+  };
+
+  ordens.unshift(ordem);
+  sequenciaOS++;
+  ordemTemporaria = null;
+
+  if (!salvarBanco()) {
+    ordens.shift();
+    sequenciaOS--;
+    return;
+  }
+
+  document.getElementById("wpp-input").value = "";
+  document.getElementById("preview-card").style.display = "none";
+
+  alert("Ordem cadastrada com sucesso!");
+
+  mudarAba("ordens");
+}
+
+/* =====================================
+   ORDENS, FILTROS E STATUS
+===================================== */
+
+function filtrarOrdens(status,botao) {
+  filtroStatus = status;
+
+  document.querySelectorAll(".filters button").forEach(el =>
+    el.classList.remove("active")
+  );
+
+  if (botao) botao.classList.add("active");
+
+  renderizarOrdens();
+}
+
+function mudarStatusOrdem(id,status) {
+  const ordem = ordens.find(o => Number(o.id) === Number(id));
+  if (!ordem) return;
+
+  const nomes = {
+    pendente:"Pendente",
+    concluido:"Concluída",
+    cancelado:"Cancelada"
+  };
+
+  if (!confirm("Alterar esta ordem para: " + nomes[status] + "?")) return;
+
+  ordem.status = status;
+  salvarBanco();
+}
+
+function excluirOrdem(id) {
+  if (!confirm("Deseja realmente excluir esta ordem?")) return;
+
+  ordens = ordens.filter(o => Number(o.id) !== Number(id));
+  salvarBanco();
+}
+
+function renderizarOrdens() {
+  const lista = document.getElementById("lista-ordens");
+
+  const filtradas = ordens.filter(o =>
+    filtroStatus === "todas" || o.status === filtroStatus
+  );
+
+  if (!filtradas.length) {
+    lista.innerHTML = '<div class="empty-message">Nenhuma ordem encontrada.</div>';
+    return;
+  }
+
+  lista.innerHTML = filtradas.map(o => `
+    <div class="order-card">
+      <div class="order-top">
+        <strong>${escaparHTML(o.codigoInterno)} · ${escaparHTML(o.cliente)}</strong>
+        <span class="status ${escaparHTML(o.status)}">
+          ${o.status === "concluido" ? "CONCLUÍDA" :
+            o.status === "cancelado" ? "CANCELADA" : "PENDENTE"}
+        </span>
+      </div>
+
+      <div class="order-info">
+        OS aplicativo: ${escaparHTML(o.osCliente ? "#"+o.osCliente : "Não informada")}<br>
+        Categoria: ${escaparHTML(o.categoria)}<br>
+        Serviço: ${escaparHTML(o.modo)}<br>
+        Área: ${Number(o.area || 0).toLocaleString("pt-BR")} m²<br>
+        Data: ${formatarData(o.data)} ${o.periodo ? "· "+escaparHTML(o.periodo) : ""}<br>
+        Valor: <strong style="color:var(--primary)">${moedaBR(o.valor)}</strong>
+        ${o.observacao ? "<br>Observação: "+escaparHTML(o.observacao) : ""}
+      </div>
+
+      <div class="actions">
+        ${o.status !== "pendente" ? `
+          <button class="btn-secondary btn-small"
+            onclick="mudarStatusOrdem(${o.id},'pendente')">Pendente</button>` : ""}
+        ${o.status !== "concluido" ? `
+          <button class="btn-primary btn-small"
+            onclick="mudarStatusOrdem(${o.id},'concluido')">Concluir</button>` : ""}
+        ${o.status !== "cancelado" ? `
+          <button class="btn-secondary btn-small"
+            onclick="mudarStatusOrdem(${o.id},'cancelado')">Cancelar</button>` : ""}
+        <button class="btn-danger btn-small"
+          onclick="excluirOrdem(${o.id})">Excluir</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+/* =====================================
+   CALENDÁRIO DINÂMICO
+===================================== */
+
+function mudarMes(direcao) {
+  calendarioData.setMonth(calendarioData.getMonth() + direcao);
+  renderizarCalendario();
+}
+
+function renderizarCalendario() {
+  const ano = calendarioData.getFullYear();
+  const mes = calendarioData.getMonth();
+
+  const nomesMeses = [
+    "Janeiro","Fevereiro","Março","Abril","Maio","Junho",
+    "Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"
+  ];
+
+  document.getElementById("cal-mes-ano").textContent =
+    nomesMeses[mes] + " " + ano;
+
+  const semana = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+
+  document.getElementById("cal-dias-semana").innerHTML =
+    semana.map(d => `<div class="weekday">${d}</div>`).join("");
+
+  const primeiroDia = new Date(ano,mes,1).getDay();
+  const totalDias = new Date(ano,mes+1,0).getDate();
+
+  let html = "";
+
+  for (let i=0;i<primeiroDia;i++) {
+    html += '<div class="day empty"></div>';
+  }
+
+  for (let dia=1;dia<=totalDias;dia++) {
+    const data = `${ano}-${String(mes+1).padStart(2,"0")}-${String(dia).padStart(2,"0")}`;
+
+    const temOrdem = ordens.some(o =>
+      o.data === data && o.status !== "cancelado"
+    );
+
+    const classes = [
+      "day",
+      data === dataHojeISO() ? "today" : "",
+      data === diaSelecionado ? "selected" : "",
+      temOrdem ? "has-order" : ""
+    ].filter(Boolean).join(" ");
+
+    html += `
+      <div class="${classes}" onclick="selecionarDia('${data}')">
+        ${dia}
+      </div>`;
+  }
+
+  document.getElementById("cal-dias-mes").innerHTML = html;
+  renderizarDetalhesDia();
+}
+
+function selecionarDia(data) {
+  diaSelecionado = data;
+  renderizarCalendario();
+}
+
+function renderizarDetalhesDia() {
+  const titulo = document.getElementById("cal-titulo-dia");
+  const lista = document.getElementById("cal-lista-dia");
+
+  titulo.textContent = "Serviços de " + formatarData(diaSelecionado);
+
+  const doDia = ordens.filter(o =>
+    o.data === diaSelecionado && o.status !== "cancelado"
+  );
+
+  if (!doDia.length) {
+    lista.innerHTML = '<div class="empty-message">Nenhum serviço agendado para este dia.</div>';
+    return;
+  }
+
+  lista.innerHTML = doDia.map(o => `
+    <div class="order-card">
+      <strong>${escaparHTML(o.cliente)}</strong>
+      <div class="order-info">
+        ${escaparHTML(o.codigoInterno)} · ${escaparHTML(o.modo)}<br>
+        ${escaparHTML(o.periodo || "Período não informado")}<br>
+        ${moedaBR(o.valor)}
+      </div>
+      <span class="status ${escaparHTML(o.status)}">
+        ${o.status === "concluido" ? "CONCLUÍDA" : "PENDENTE"}
+      </span>
+    </div>
+  `).join("");
+}
+
+/* =====================================
+   CONTROLE FINANCEIRO
+===================================== */
+
+function calcularFinanceiro() {
+  const concluidas = ordens.filter(o => o.status === "concluido");
+
+  const bruto = concluidas.reduce((s,o) =>
+    s + Number(o.valor || 0),0
+  );
+
+  const reserva = bruto * RESERVA_PERCENTUAL;
+
+  const saidas = gastos.reduce((s,g) =>
+    s + Number(g.valor || 0),0
+  );
+
+  const liquido = bruto - saidas;
+
+  return {bruto,reserva,saidas,liquido};
+}
+
+function atualizarFinanceiro() {
+  const f = calcularFinanceiro();
+
+  document.getElementById("fin-bruto").textContent = moedaBR(f.bruto);
+  document.getElementById("fin-reserva").textContent = moedaBR(f.reserva);
+  document.getElementById("fin-saidas").textContent = moedaBR(f.saidas);
+  document.getElementById("fin-liquido").textContent = moedaBR(f.liquido);
+
+  renderizarGastos();
+}
+
+function adicionarGasto() {
+  const descricao = document.getElementById("gasto-desc").value.trim();
+  const valor = Number(
+    document.getElementById("gasto-valor").value
+  );
+
+  if (!descricao || !Number.isFinite(valor) || valor <= 0) {
+    alert("Informe uma descrição e um valor válido.");
+    return;
+  }
+
+  gastos.unshift({
+    id:Date.now(),
+    descricao,
+    valor,
+    data:dataHojeISO()
+  });
+
+  document.getElementById("gasto-desc").value = "";
+  document.getElementById("gasto-valor").value = "";
+
+  salvarBanco();
+}
+
+function excluirGasto(id) {
+  if (!confirm("Excluir esta despesa?")) return;
+
+  gastos = gastos.filter(g => Number(g.id) !== Number(id));
+  salvarBanco();
+}
+
+function renderizarGastos() {
+  const lista = document.getElementById("lista-gastos");
+
+  if (!gastos.length) {
+    lista.innerHTML = '<div class="empty-message">Nenhuma despesa registrada.</div>';
+    return;
+  }
+
+  lista.innerHTML = gastos.map(g => `
+    <div class="order-card">
+      <div class="order-top">
+        <strong>${escaparHTML(g.descricao)}</strong>
+        <strong class="red">${moedaBR(g.valor)}</strong>
+      </div>
+      <div class="order-info">${formatarData(g.data)}</div>
+      <button class="btn-danger btn-small" onclick="excluirGasto(${g.id})">
+        Excluir despesa
+      </button>
+    </div>
+  `).join("");
+}
+
+/* =====================================
+   ATUALIZAÇÃO GERAL
+===================================== */
+
+function atualizarSistema() {
+  document.getElementById("header-os-count").textContent = ordens.length;
+
+  renderizarOrdens();
+  renderizarCalendario();
+  atualizarFinanceiro();
+}
+
+function iniciarCorteJa() {
+  carregarBanco();
+
+  calendarioData = new Date();
+  diaSelecionado = dataHojeISO();
+
+  atualizarSistema();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded",iniciarCorteJa);
+} else {
+  iniciarCorteJa();
+}
+</script>
+
+</body>
+</html>
